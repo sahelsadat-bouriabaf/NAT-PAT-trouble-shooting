@@ -1,0 +1,5 @@
+! TICKET 05 - starting point: mail server not yet published
+clear ip nat translation *
+configure terminal
+no ip nat inside source static 192.168.1.25 203.0.113.25
+end

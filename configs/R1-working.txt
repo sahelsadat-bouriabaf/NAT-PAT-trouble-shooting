@@ -1,0 +1,51 @@
+! =============================================================
+! R1 - Northbridge Bologna branch - internet edge router
+! FINAL WORKING CONFIGURATION (Cisco ISR 4331, IOS XE)
+! PAT for users, static NAT for web and mail servers
+! Lab passwords only - change in any real network
+! =============================================================
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+enable secret LabOnly-Class123
+service password-encryption
+banner motd # Authorised access only #
+!
+! ---------- Interfaces ----------
+interface GigabitEthernet0/0/1
+ description LAN 192.168.1.0/24 (NAT inside)
+ ip address 192.168.1.1 255.255.255.0
+ ip nat inside
+ no shutdown
+exit
+!
+interface GigabitEthernet0/0/0
+ description Link to ISP (NAT outside)
+ ip address 203.0.113.5 255.255.255.0
+ ip nat outside
+ no shutdown
+exit
+!
+! ---------- Default route to the ISP ----------
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+!
+! ---------- PAT: all LAN users share 203.0.113.5 ----------
+access-list 1 remark Hosts allowed to be translated by PAT
+access-list 1 permit 192.168.1.0 0.0.0.255
+ip nat inside source list 1 interface GigabitEthernet0/0/0 overload
+!
+! ---------- Static NAT: published servers ----------
+ip nat inside source static 192.168.1.20 203.0.113.20
+ip nat inside source static 192.168.1.25 203.0.113.25
+!
+end
+write memory
+!
+! ---------- Verification ----------
+! show ip nat translations
+! show ip nat statistics
+! show access-lists
+! show ip route
+! show running-config | include ip nat
+! clear ip nat translation *        (clears dynamic entries only)

@@ -1,0 +1,6 @@
+! TICKET 02 - fault: NAT ACL permits the wrong subnet
+configure terminal
+no access-list 1
+access-list 1 permit 192.168.2.0 0.0.0.255
+end
+clear ip nat translation *

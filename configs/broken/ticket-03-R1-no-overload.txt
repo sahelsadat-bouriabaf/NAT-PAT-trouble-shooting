@@ -1,0 +1,9 @@
+! TICKET 03 - fault: dynamic NAT with a 1-address pool and no overload
+! Replaces PAT on the interface with a pool
+clear ip nat translation *
+configure terminal
+no ip nat inside source list 1 interface GigabitEthernet0/0/0 overload
+ip nat pool PUB 203.0.113.30 203.0.113.30 netmask 255.255.255.0
+ip nat inside source list 1 pool PUB
+end
+! Test: ping from PC1 first, then immediately from PC2 (PC2 fails while PC1's entry exists)

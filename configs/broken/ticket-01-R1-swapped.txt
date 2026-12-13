@@ -1,0 +1,11 @@
+! TICKET 01 - fault: inside and outside marked on the wrong interfaces
+! Apply on top of R1-working.txt
+configure terminal
+interface GigabitEthernet0/0/1
+ no ip nat inside
+ ip nat outside
+interface GigabitEthernet0/0/0
+ no ip nat outside
+ ip nat inside
+end
+clear ip nat translation *
